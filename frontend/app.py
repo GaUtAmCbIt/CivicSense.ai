@@ -2,7 +2,16 @@ import streamlit as st
 import requests
 import os
 
-BACKEND_URL = os.getenv("BACKEND_URL", "http://127.0.0.1:8000")
+def _normalize_backend_url(raw_url: str) -> str:
+    raw_url = raw_url.strip().rstrip("/")
+    if raw_url.startswith(("http://", "https://")):
+        return raw_url
+    return f"https://{raw_url}"
+
+
+BACKEND_URL = _normalize_backend_url(
+    os.getenv("BACKEND_URL", "http://127.0.0.1:8000")
+)
 
 
 def _get_backend_status() -> dict:
