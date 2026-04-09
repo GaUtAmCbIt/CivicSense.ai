@@ -2,13 +2,15 @@ from fastapi import FastAPI, HTTPException
 import os
 import json
 import re
+from pathlib import Path
 
 from backend.app.rag import answer_question
 
 app = FastAPI()
 
 STATE = {}
-STATE_FILE = "backend_state.json"
+ROOT_DIR = Path(__file__).resolve().parent.parent
+STATE_FILE = Path(os.getenv("PROD_DOCUMENT_STATE", ROOT_DIR / "backend_state.json"))
 
 
 def _extract_doc_info(records: list[dict[str, str]]) -> dict[str, str | None]:
@@ -52,7 +54,7 @@ def _save_state() -> None:
 
 
 def _load_state() -> None:
-    if not os.path.exists(STATE_FILE):
+    if not STATE_FILE.exists():
         return
 
     with open(STATE_FILE, "r", encoding="utf-8") as handle:
